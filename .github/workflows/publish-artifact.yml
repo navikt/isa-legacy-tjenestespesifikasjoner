@@ -36,9 +36,11 @@ jobs:
           cache: 'maven'
 
       - name: Set release tag
+        env:
+          RELEASE_VERSION: ${{ github.event_name == 'release' && github.event.release.tag_name || format('build-{0}-{1}', github.run_id, github.run_attempt) }}
         run: |
-          echo "Setting tag ${{ github.ref_name }}"
-          mvn --batch-mode versions:set -DnewVersion="${{ github.ref_name }}"
+          echo "Setting version $RELEASE_VERSION"
+          mvn --batch-mode versions:set -DnewVersion="$RELEASE_VERSION"
           mvn versions:commit
       - name: Build with Maven
         run: mvn --batch-mode --settings settings.xml deploy -DdeployAtEnd=true -DretryFailedDeploymentCount=3
